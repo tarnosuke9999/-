@@ -20,7 +20,7 @@ button{background:#ff4757;color:#fff;border:0;padding:13px;font-size:16px;border
 .nav{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:0}
 .nav button{margin:0;padding:8px 1px;font-size:11px;background:#0f3460;border-radius:6px;line-height:1.2}
 
-.store{position:relative;background:linear-gradient(rgba(240,242,245,0.88), rgba(220,224,230,0.88)), url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=80');background-size:cover;background-position:center;color:#222;border-radius:12px;padding:12px;height:480px;overflow-y:auto;border:3px solid #fff;text-align:left;box-shadow:inset 0 2px 10px rgba(0,0,0,0.15)}
+.store{position:relative;background:linear-gradient(rgba(240,242,245,0.88), rgba(220,224,230,0.88)), url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=80');background-size:cover;background-position:center;color:#222;border-radius:12px;padding:12px;height:500px;overflow-y:auto;border:3px solid #fff;text-align:left;box-shadow:inset 0 2px 10px rgba(0,0,0,0.15)}
 .section-title{font-size:18px;font-weight:bold;color:#2f3542;margin:18px 0 8px;padding-bottom:4px;border-bottom:3px solid #a4b0be}
 
 /* レスポンシブ対応：スマホで2列、PC/タブレットで3〜4列に自動切換え */
@@ -29,10 +29,10 @@ button{background:#ff4757;color:#fff;border:0;padding:13px;font-size:16px;border
   .shelf-row{grid-template-columns:repeat(3, 1fr);}
 }
 
-.prod{background:#fff;border-radius:8px;padding:8px;box-shadow:0 3px 0 #a4b0be;cursor:pointer;position:relative;border:2px solid transparent;text-align:center}
+.prod{background:#fff;border-radius:8px;padding:8px;box-shadow:0 3px 0 #a4b0be;cursor:pointer;position:relative;border:2px solid transparent;text-align:center;display:flex;flex-direction:column;justify-content:space-between;min-height:135px}
 .prod.in{border-color:#ff4757;background:#fff0f0}
-.prod .ico{font-size:26px;display:block}
-.prod .desc{font-size:10px;color:#57606f;margin:2px 0;line-height:1.2}
+.prod .ico{font-size:24px;display:block;margin-bottom:2px}
+.prod .desc{font-size:9px;color:#57606f;margin:2px 0;line-height:1.2}
 
 .crowd{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:20;overflow:hidden}
 .sil{position:absolute;font-size:70px;opacity:.22;transition:left 1.2s linear;bottom:40px}
@@ -151,7 +151,7 @@ function toggleEnterBtn() {
         btn.style.background = '#ff4757';
         btn.style.cursor = 'pointer';
         btn.style.opacity = '1';
-        startRuleAudio(); // チェックを入れたらBGMを流す
+        startRuleAudio();
     } else {
         btn.disabled = true;
         btn.style.background = '#57606f';
@@ -169,10 +169,54 @@ function toggleEnterBtn() {
 }
 
 const DATA=[
-[{id:1,ico:"🥬",n:"特売野菜セット",p:380,d:"鍋や炒め物に便利"},{id:2,ico:"🍅",n:"有機完熟トマト3つ",p:590,d:"糖度抜群の贅沢品"},{id:3,ico:"🥚",n:"新鮮卵10個パック",p:260,d:"毎日の食卓の定番"},{id:4,ico:"🥛",n:"特濃北海道牛乳",p:240,d:"コクのある味わい"},{id:5,ico:"🍞",n:"焼きたて食パン",p:190,d:"明日の朝ごはん用"},{id:6,ico:"🥐",n:"発酵バタークロワッサン",p:210,d:"ホテル朝食の香り"},{id:7,ico:"🧀",n:"北海道カマンベール",p:680,d:"とろける濃厚チーズ"},{id:8,ico:"🍚",n:"魚沼産コシヒカリ2kg",p:1480,d:"甘み際立つブランド米"},{id:9,ico:"🍓",n:"特選あまおう苺",p:980,d:"大粒で甘い旬の味"},{id:10,ico:"🍈",n:"静岡マスクメロン",p:1980,d:"自分への最高のご褒美"}],
-[{id:11,ico:"🥩",n:"国産豚こま切れ",p:580,d:"コスパ抜群の節約肉"},{id:12,ico:"🍗",n:"国産若鶏もも肉",p:480,d:"唐揚げや照り焼きに"},{id:13,ico:"🥓",n:"厚切りイベリコ豚",p:980,d:"脂が甘いブランド豚"},{id:14,ico:"🥩",n:"黒毛和牛ステーキ",p:2480,d:"A5ランクの極上霜降り"},{id:15,ico:"🐟",n:"塩サバ切り身3切",p:390,d:"焼くだけでご飯が進む"},{id:16,ico:"🦐",n:"特大ブラックタイガー",p:780,d:"プリプリのエビフライに"},{id:17,ico:"🍣",n:"特上大トロ寿司",p:1680,d:"とろける本マグロ入り"},{id:18,ico:"鰻",n:"うなぎの蒲焼き",p:1880,d:"ふっくら肉厚の贅沢"},{id:19,ico:"🦀",n:"本ズワイガニ脚",p:2280,d:"今夜は豪華にカニ鍋"},{id:20,ico:"🦪",n:"広島産生食用カキ",p:880,d:"濃厚クリーミーな海の幸"}],
-[{id:21,ico:"🍗",n:"お惣菜の若鶏唐揚げ",p:450,d:"揚げたてジューシー"},{id:22,ico:"🥗",n:"10品目彩りサラダ",p:350,d:"手軽に野菜をプラス"},{id:23,ico:"🥟",n:"黒豚ジャンボ餃子",p:520,d:"焼くだけでメイン完成"},{id:24,ico:"🍛",n:"ホテル特製ビーフカレー",p:680,d:"スパイス香る本格派"},{id:25,ico:"🍜",n:"有名店監修つけ麺",p:580,d:"濃厚魚介豚骨スープ"},{id:26,ico:"🍕",n:"窯焼きマルゲリータ",p:780,d:"モッツァレラたっぷり"},{id:27,ico:"🍱",n:"幕の内バランス弁当",p:620,d:"おかず充実の定番弁当"},{id:28,ico:"🍤",n:"大海老天ぷら盛り",p:850,d:"サクサク衣の豪華天ぷら"},{id:29,ico:"🥫",n:"高級トリュフオイル",p:1280,d:"料理が一気にレストラン味"},{id:30,ico:"🤧",n:"プレミアム保湿ティッシュ",p:420,d:"肌触り抜群の日用品"}],
-[{id:31,ico:"🍮",n:"なめらかカスタードプリン",p:280,d:"食後のちょっとした甘味"},{id:32,ico:"🍨",n:"高級ハーゲンアイス",p:380,d:"お風呂上がりのご褒美"},{id:33,ico:"🍫",n:"生チョコトリュフ",p:680,d:"濃厚カカオの口どけ"},{id:34,ico:"🍰",n:"濃厚ショコラケーキ",p:850,d:"パティシエ監修の逸品"},{id:35,ico:"🍪",n:"輸入バタークッキー缶",p:980,d:"紅茶に合う贅沢焼き菓子"},{id:36,ico:"🍵",n:"特保の緑茶500ml",p:160,d:"脂肪の吸収を抑える"},{id:37,ico:"☕",n:"自家焙煎ドリップ珈琲",p:540,d:"香り高い朝の1杯に"},{id:38,ico:"🍺",n:"限定クラフトビール",p:650,d:"香り高い特別醸造"},{id:39,ico:"🍶",n:"純米大吟醸720ml",p:1580,d:"フルーティーな銘酒"},{id:40,ico:"🍷",n:"高級ヴィンテージワイン",p:2200,d:"特別な夜に開けたい1本"}]
+[
+  {id:1, ico:"🥬", n:"特売野菜セット", cap:"1袋、約600g", p:380, d:"鍋や炒め物に便利"},
+  {id:2, ico:"🍅", n:"有機完熟トマト", cap:"3玉、約450g", p:590, d:"糖度抜群の贅沢品"},
+  {id:3, ico:"🥚", n:"新鮮卵", cap:"10個、約600g", p:300, d:"毎日の食卓の定番"},
+  {id:4, ico:"🥛", n:"特濃北海道牛乳", cap:"1本、1000ml", p:240, d:"コクのある味わい"},
+  {id:5, ico:"🍞", n:"焼きたて食パン", cap:"1斤、約340g", p:190, d:"明日の朝ごはん用"},
+  {id:6, ico:"🥐", n:"発酵バタークロワッサン", cap:"2個、約120g", p:210, d:"ホテル朝食の香り"},
+  {id:7, ico:"🧀", n:"北海道カマンベール", cap:"1個、100g", p:680, d:"とろける濃厚チーズ"},
+  {id:8, ico:"🍚", n:"北海道産ななつぼし", cap:"1袋、2kg", p:1480, d:"甘み際立つブランド米"},
+  {id:9, ico:"🍓", n:"特選あまおう苺", cap:"1パック、約250g", p:980, d:"大粒で甘い旬の味"},
+  {id:10, ico:"🍈", n:"メロン", cap:"1玉、約1.2kg", p:1980, d:"自分への最高のご褒美"}
+],
+[
+  {id:11, ico:"🥩", n:"国産豚こま切れ", cap:"1パック、300g", p:580, d:"コスパ抜群の節約肉"},
+  {id:12, ico:"🍗", n:"国産若鶏もも肉", cap:"1パック、300g", p:480, d:"唐揚げや照り焼きに"},
+  {id:13, ico:"🥓", n:"厚切りイベリコ豚", cap:"1パック、200g", p:980, d:"脂が甘いブランド豚"},
+  {id:14, ico:"🥩", n:"黒毛和牛ステーキ", cap:"1枚、約150g", p:2480, d:"A5ランクの極上霜降り"},
+  {id:15, ico:"🐟", n:"塩サバ切り身", cap:"3切、約250g", p:390, d:"焼くだけでご飯が進む"},
+  {id:16, ico:"🦐", n:"特大ブラックタイガー", cap:"5尾、約200g", p:780, d:"プリプリのエビフライに"},
+  {id:17, ico:"🍣", n:"特上大トロ寿司", cap:"1折、6貫", p:1680, d:"とろける本マグロ入り"},
+  {id:18, ico:"鰻", n:"うなぎの蒲焼き", cap:"1尾、約150g", p:1880, d:"ふっくら肉厚の贅沢"},
+  {id:19, ico:"🦀", n:"紅ズワイガニ", cap:"1パック、約400g", p:2280, d:"今夜は豪華にカニ鍋"},
+  {id:20, ico:"🦪", n:"広島産生食用カキ", cap:"1パック、約150g", p:880, d:"濃厚クリーミーな海の幸"}
+],
+[
+  {id:21, ico:"🍗", n:"お惣菜の若鶏唐揚げ", cap:"5個、約200g", p:450, d:"揚げたてジューシー"},
+  {id:22, ico:"🥗", n:"10品目彩りサラダ", cap:"1パック、約130g", p:350, d:"手軽に野菜をプラス"},
+  {id:23, ico:"🥟", n:"黒豚ジャンボ餃子", cap:"6個、約240g", p:520, d:"焼くだけでメイン完成"},
+  {id:24, ico:"🍛", n:"ホテル特製ビーフカレー", cap:"1人前、200g", p:680, d:"スパイス香る本格派"},
+  {id:25, ico:"🍜", n:"有名店監修つけ麺", cap:"1食、麺250g", p:580, d:"濃厚魚介豚骨スープ"},
+  {id:26, ico:"🍕", n:"窯焼きマルゲリータ", cap:"1枚、約220g", p:780, d:"モッツァレラたっぷり"},
+  {id:27, ico:"🍱", n:"幕の内バランス弁当", cap:"1折、1人前", p:620, d:"おかず充実の定番弁当"},
+  {id:28, ico:"🍤", n:"大海老天ぷら盛り", cap:"1パック（海老3尾＋野菜天）", p:850, d:"サクサク衣の豪華天ぷら"},
+  {id:29, ico:"🥫", n:"高級トリュフオイル", cap:"1瓶、100ml", p:1280, d:"料理が一気にレストラン味"},
+  {id:30, ico:"🤧", n:"プレミアム保湿ティッシュ", cap:"3箱", p:420, d:"肌触り抜群の日用品"}
+],
+[
+  {id:31, ico:"🍮", n:"なめらかカスタードプリン", cap:"1個、約90g", p:280, d:"食後のちょっとした甘味"},
+  {id:32, ico:"🍨", n:"高級ハーゲンアイス", cap:"1個、110ml", p:380, d:"お風呂上がりのご褒美"},
+  {id:33, ico:"🍫", n:"生チョコトリュフ", cap:"8粒、約100g", p:680, d:"濃厚カカオの口どけ"},
+  {id:34, ico:"🍰", n:"濃厚ショコラケーキ", cap:"1カット、約100g", p:850, d:"パティシエ監修の逸品"},
+  {id:35, ico:"🍪", n:"輸入バタークッキー缶", cap:"1缶、約150g", p:980, d:"紅茶に合う贅沢焼き菓子"},
+  {id:36, ico:"🍵", n:"特保の緑茶", cap:"1本、500ml", p:160, d:"脂肪の吸収を抑える"},
+  {id:37, ico:"☕", n:"自家焙煎ドリップ珈琲", cap:"1袋、ドリップパック5個入", p:540, d:"香り高い朝の1杯に"},
+  {id:38, ico:"🍺", n:"限定クラフトビール", cap:"1缶、350ml", p:650, d:"香り高い特別醸造"},
+  {id:39, ico:"🍶", n:"本醸造酒", cap:"1本、720ml", p:1580, d:"フルーティーな銘酒"},
+  {id:40, ico:"🍷", n:"ヴィンテージワイン", cap:"1本、750ml", p:2200, d:"特別な夜に開けたい1本"}
+]
 ];
 
 const catNames = ["🥬 青果・日配コーナー", "🥩 精肉・鮮魚コーナー", "🍜 お惣菜・日用品コーナー", "🍰 お菓子・お酒コーナー"];
@@ -197,7 +241,6 @@ function startRuleAudio(){
         const AC=window.AudioContext||window.webkitAudioContext;
         ac=new AC();
         ac.resume();
-        // 変更後の待機曲メロディ (C5, G5, E5, C6, A5, F5, D5, G5)
         const mel=[523.25, 783.99, 659.25, 1046.50, 880.00, 698.46, 587.33, 783.99];
         let s=0;
         const bpm = 120;
@@ -220,7 +263,6 @@ function startRuleAudio(){
         
         playNote();
         ruleAudioInterval=setInterval(playNote,stepSec*1000);
-        showMsg('音声チェック用BGMを再生中');
     }catch(e){}
 }
 
@@ -237,7 +279,6 @@ function snd(bpm,pk){
         const AC=window.AudioContext||window.webkitAudioContext;
         ac=new AC();
         ac.resume();
-        // 入店後の曲のメロディは元のまま維持
         const mel=[523.25,659.25,783.99,659.25,587.33,698.46,880.00,783.99];
         let s=0;
         const stepSec=60/bpm;
@@ -329,9 +370,13 @@ function renderStore(){
         cat.forEach(p=>{
             const has=cart.includes(p.id);
             h += `<div class="prod ${has?'in':''}" onclick="tog(${p.id},${p.p})">`+
-                 `<span class="ico">${p.ico}</span><b>${p.n}</b>`+
+                 `<div>`+
+                 `<span class="ico">${p.ico}</span>`+
+                 `<b style="font-size:11px;display:block;line-height:1.2;color:#222;margin-top:2px">${p.n}</b>`+
+                 `<div style="font-size:10px;color:#0984e3;font-weight:bold;margin:2px 0">${p.cap}</div>`+
                  `<div class="desc">${p.d}</div>`+
-                 `<div style="color:#ff4757;font-weight:bold;font-size:14px">${p.p}円${has?'【済】':''}</div>`+
+                 `</div>`+
+                 `<div style="color:#ff4757;font-weight:bold;font-size:13px;margin-top:4px">${p.p}円${has?'【済】':''}</div>`+
                  `</div>`;
         });
         h += '</div>';
@@ -343,7 +388,7 @@ function renderStore(){
 
     h += `<div id="sec4" style="margin-top:20px;padding:15px;background:#f1f2f6;color:#222;border-radius:8px;text-align:center">`+
          `<h3>💳 お会計レジ</h3>`+
-         `<p style="font-size:13px">${c.pk?'⚠️ 레지前が混雑しています！':'✨ スムーズにお会計できます'}</p>`+
+         `<p style="font-size:13px">${c.pk?'⚠️ レジ前が混雑しています！':'✨ スムーズにお会計できます'}</p>`+
          `<div style="margin:10px 0">購入点数: <b>${cart.length}点</b> / 合計: <b>${5000-bal}円</b></div>`+
          (isEmpty ? `<p style="font-size:11px;color:#ff4757;margin-bottom:6px;font-weight:bold;">※商品を1つ以上選ぶとお会計ボタンが押せます</p>` : ``)+
          `<button onclick="fin()" style="${btnStyle}" ${btnDisabled}>お会計を確定する</button>`+
