@@ -64,7 +64,6 @@ button{background:#ff4757;color:#fff;border:0;padding:13px;font-size:16px;border
 <div style="background:#16213e;border:1px solid #0f3460;padding:12px;border-radius:10px;text-align:left;font-size:13px;line-height:1.6;margin:10px 0">
 <p style="margin:0 0 6px;color:#ffa502;font-weight:bold">【 実験のルール 】</p>
 
-<!-- 見逃し防止の赤枠警告をルールの下へ移動 -->
 <div style="background:rgba(255,71,87,0.2);border:2px solid #ff4757;padding:8px;border-radius:6px;margin:8px 0;text-align:center">
 <p style="margin:0;color:#ff4757;font-weight:bold;font-size:13px">⚠️ ※必ずマナーモードを解除し、音（BGM）が聞こえる状態でプレイしてください！</p>
 </div>
@@ -80,11 +79,11 @@ button{background:#ff4757;color:#fff;border:0;padding:13px;font-size:16px;border
 <li style="margin-top:4px">本実験は【合計2回】までプレイしていただけます。</li>
 </ul>
 
-<!-- ルール確認チェックボックス -->
+<!-- ルール確認チェックボックス（チェックを入れるとBGMが再生されます） -->
 <div style="margin-top: 14px; background: #0f3460; padding: 10px; border-radius: 8px; border: 1px dashed #ffa502;">
 <label style="cursor: pointer; font-size: 13px; display: flex; align-items: center; gap: 10px; color: #fff;">
 <input type="checkbox" id="ruleCheck" onchange="toggleEnterBtn()" style="width: 20px; height: 20px; cursor: pointer; accent-color: #ff4757;">
-<span><b>上記の内容と注意事項をしっかりと確認しました</b></span>
+<span><b>上記の内容を確認し、BGMを再生する（音声チェック）</b></span>
 </label>
 </div>
 
@@ -120,17 +119,18 @@ button{background:#ff4757;color:#fff;border:0;padding:13px;font-size:16px;border
 <div id="view"></div>
 </div>
 </div>
-<div id="s3" class="scr" style="padding:20px; max-width: 720px;">
-<div style="background:#16213e;border:2px solid #ffa502;padding:30px;border-radius:16px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,0.5)">
-<h2 style="font-size:28px;margin-bottom:16px;color:#ffa502">🎉 お買い物お疲れ様でした！</h2>
-<p style="font-size:17px;margin-bottom:20px;line-height:1.7">このコードに実験結果が暗号化されています！<br>そのままフォームにペーストしてください！</p>
-<p style="font-size:15px;margin:18px 0 8px;color:#ffa502;font-weight:bold">▼ 下の暗号コードをコピーしてください</p>
-<input type="text" id="tokenBox" class="token-box" readonly onclick="this.select()">
-<button onclick="cp()" style="background:#2ed573;font-size:20px;padding:18px;margin-top:12px">📋 暗号コードをコピーする</button>
 
-<div id="formArea" class="hidden" style="margin-top:20px;padding:18px;background:#0f3460;border-radius:12px;border:2px dashed #2ed573">
-<p style="font-size:15px;margin:0 0 12px;color:#2ed573;font-weight:bold">✔ コピー完了！次のステップに進んでください</p>
-<button onclick="openForm()" style="background:#1e90ff;font-size:20px;padding:18px">🌐 Googleフォーム（アンケート）を開く</button>
+<div id="s3" class="scr" style="padding:20px; max-width: 680px;">
+<div style="background:#16213e;border:1px solid #0f3460;padding:20px;border-radius:12px;text-align:center">
+<h2 style="font-size:24px;margin-bottom:12px;color:#ffa502">🎉 お買い物お疲れ様でした！</h2>
+<p style="font-size:14px;margin-bottom:15px">このコードに実験結果が暗号化されています！<br>そのままフォームにペーストしてください！</p>
+<p style="font-size:12px;margin:10px 0 2px;color:#ffa502">▼ 下の暗号コードをコピーしてください</p>
+<input type="text" id="tokenBox" class="token-box" readonly onclick="this.select()">
+<button onclick="cp()" style="background:#2ed573">📋 暗号コードをコピーする</button>
+
+<div id="formArea" class="hidden" style="margin-top:12px;padding:10px;background:#16213e;border-radius:8px;border:1px dashed #2ed573">
+<p style="font-size:12px;margin:0 0 8px;color:#2ed573">✔ コピー完了！次のステップに進んでください</p>
+<button onclick="openForm()" style="background:#1e90ff">🌐 Googleフォーム（アンケート）を開く</button>
 </div>
 </div>
 </div>
@@ -151,11 +151,20 @@ function toggleEnterBtn() {
         btn.style.background = '#ff4757';
         btn.style.cursor = 'pointer';
         btn.style.opacity = '1';
+        startRuleAudio(); // チェックを入れたらBGMを流す
     } else {
         btn.disabled = true;
         btn.style.background = '#57606f';
         btn.style.cursor = 'not-allowed';
         btn.style.opacity = '0.6';
+        if(ruleAudioInterval) {
+            clearInterval(ruleAudioInterval);
+            ruleAudioInterval = null;
+        }
+        if(ac) {
+            ac.close();
+            ac = null;
+        }
     }
 }
 
@@ -171,14 +180,64 @@ const catNames = ["🥬 青果・日配コーナー", "🥩 精肉・鮮魚コ�
 const CD=[{id:"閑散×スロー",pk:0,bpm:60},{id:"閑散×アップ",pk:0,bpm:240},{id:"ピーク×スロー",pk:1,bpm:60},{id:"ピーク×アップ",pk:1,bpm:240}];
 let c,cart=[],x=0,st,bi,ni,ac,bal=5000,encodedToken="";
 let isShopLocked = false;
+let ruleAudioInterval = null;
 
 function resumeAudio(){if(ac&&ac.state==='suspended')ac.resume()}
 
-function snd(bpm,pk){
+function startRuleAudio(){
     try{
+        if(ruleAudioInterval) {
+            clearInterval(ruleAudioInterval);
+            ruleAudioInterval = null;
+        }
+        if(ac) {
+            ac.close();
+            ac = null;
+        }
         const AC=window.AudioContext||window.webkitAudioContext;
         ac=new AC();
         ac.resume();
+        // 変更後の待機曲メロディ (C5, G5, E5, C6, A5, F5, D5, G5)
+        const mel=[523.25, 783.99, 659.25, 1046.50, 880.00, 698.46, 587.33, 783.99];
+        let s=0;
+        const bpm = 120;
+        const stepSec=60/bpm;
+        
+        const playNote=()=>{
+            if(ac.state==='suspended')ac.resume();
+            const t=ac.currentTime;
+            
+            const o=ac.createOscillator(),g=ac.createGain();
+            o.type='sine';
+            o.frequency.setValueAtTime(mel[s%mel.length],t);
+            g.gain.setValueAtTime(0.25,t);
+            g.gain.exponentialRampToValueAtTime(0.005,t+stepSec*0.85);
+            o.connect(g);g.connect(ac.destination);
+            o.start(t);o.stop(t+stepSec*0.9);
+
+            s++;
+        };
+        
+        playNote();
+        ruleAudioInterval=setInterval(playNote,stepSec*1000);
+        showMsg('音声チェック用BGMを再生中');
+    }catch(e){}
+}
+
+function snd(bpm,pk){
+    try{
+        if(ruleAudioInterval) {
+            clearInterval(ruleAudioInterval);
+            ruleAudioInterval = null;
+        }
+        if(ac) {
+            ac.close();
+            ac = null;
+        }
+        const AC=window.AudioContext||window.webkitAudioContext;
+        ac=new AC();
+        ac.resume();
+        // 入店後の曲のメロディは元のまま維持
         const mel=[523.25,659.25,783.99,659.25,587.33,698.46,880.00,783.99];
         let s=0;
         const stepSec=60/bpm;
@@ -188,33 +247,12 @@ function snd(bpm,pk){
             const t=ac.currentTime;
             
             const o=ac.createOscillator(),g=ac.createGain();
-            o.type='triangle';
+            o.type='sine';
             o.frequency.setValueAtTime(mel[s%mel.length],t);
-            g.gain.setValueAtTime(0.3,t);
+            g.gain.setValueAtTime(0.25,t);
             g.gain.exponentialRampToValueAtTime(0.005,t+stepSec*0.85);
             o.connect(g);g.connect(ac.destination);
             o.start(t);o.stop(t+stepSec*0.9);
-
-            if(s % 2 === 0) {
-                const kickO=ac.createOscillator(),kickG=ac.createGain();
-                kickO.type='sine';
-                kickO.frequency.setValueAtTime(150,t);
-                kickO.frequency.exponentialRampToValueAtTime(45,t+0.1);
-                kickG.gain.setValueAtTime(0.28,t);
-                kickG.gain.exponentialRampToValueAtTime(0.001,t+0.1);
-                kickO.connect(kickG);kickG.connect(ac.destination);
-                kickO.start(t);kickO.stop(t+0.11);
-            } else {
-                const b=ac.createBuffer(1,ac.sampleRate*0.12,ac.sampleRate),d=b.getChannelData(0);
-                for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-                const ns=ac.createBufferSource();ns.buffer=b;
-                const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=1000;
-                const g=ac.createGain();
-                g.gain.setValueAtTime(0.22,t);
-                g.gain.exponentialRampToValueAtTime(0.001,t+0.12);
-                ns.connect(f);f.connect(g);g.connect(ac.destination);
-                ns.start(t);
-            }
 
             s++;
         };
@@ -242,6 +280,15 @@ function go(){
         return;
     }
     
+    if(ruleAudioInterval) {
+        clearInterval(ruleAudioInterval);
+        ruleAudioInterval = null;
+    }
+    if(ac) {
+        ac.close();
+        ac = null;
+    }
+
     c=CD[Math.floor(Math.random()*4)];
     document.getElementById('s1').className='scr';
     document.getElementById('s2').className='scr act';
@@ -296,7 +343,7 @@ function renderStore(){
 
     h += `<div id="sec4" style="margin-top:20px;padding:15px;background:#f1f2f6;color:#222;border-radius:8px;text-align:center">`+
          `<h3>💳 お会計レジ</h3>`+
-         `<p style="font-size:13px">${c.pk?'⚠️ レジ前が混雑しています！':'✨ スムーズにお会計できます'}</p>`+
+         `<p style="font-size:13px">${c.pk?'⚠️ 레지前が混雑しています！':'✨ スムーズにお会計できます'}</p>`+
          `<div style="margin:10px 0">購入点数: <b>${cart.length}点</b> / 合計: <b>${5000-bal}円</b></div>`+
          (isEmpty ? `<p style="font-size:11px;color:#ff4757;margin-bottom:6px;font-weight:bold;">※商品を1つ以上選ぶとお会計ボタンが押せます</p>` : ``)+
          `<button onclick="fin()" style="${btnStyle}" ${btnDisabled}>お会計を確定する</button>`+
