@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ja" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>リアルスーパーお買い物体験</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+*{box-sizing:border-box}
+body{font-family:sans-serif;margin:0;background:#1a1a2e;color:#fff;text-align:center;user-select:none}
+.scr{display:none;padding:10px;max-width:680px;margin:0 auto}
+.act{display:block}
+button{background:#ff4757;color:#fff;border:0;padding:13px;font-size:16px;border-radius:10px;font-weight:bold;width:100%;margin-top:8px;cursor:pointer}
+.hud{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#16213e;padding:8px;border-radius:10px;border:1px solid #0f3460;font-size:12px}
+.hud b{font-size:17px;color:#ffa502}
+
+/* どこにスクロールしても画面上に張り付くナビゲーション */
+.sticky-nav{position:sticky;top:0;background:#1a1a2e;padding:6px 0;z-index:100;box-shadow:0 4px 6px rgba(0,0,0,0.3)}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:0}
+.nav button{margin:0;padding:8px 1px;font-size:11px;background:#0f3460;border-radius:6px;line-height:1.2}
+
+.store{position:relative;background:linear-gradient(rgba(240,242,245,0.88), rgba(220,224,230,0.88)), url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=80');background-size:cover;background-position:center;color:#222;border-radius:12px;padding:12px;height:480px;overflow-y:auto;border:3px solid #fff;text-align:left;box-shadow:inset 0 2px 10px rgba(0,0,0,0.15)}
+.section-title{font-size:18px;font-weight:bold;color:#2f3542;margin:18px 0 8px;padding-bottom:4px;border-bottom:3px solid #a4b0be}
+
+/* レスポンシブ対応：スマホで2列、PC/タブレットで3〜4列に自動切換え */
+.shelf-row{display:grid;grid-template-columns:repeat(2, 1fr);gap:8px;margin-bottom:10px}
+@media (min-width: 550px) {
+  .shelf-row{grid-template-columns:repeat(3, 1fr);}
+}
+
+.prod{background:#fff;border-radius:8px;padding:8px;box-shadow:0 3px 0 #a4b0be;cursor:pointer;position:relative;border:2px solid transparent;text-align:center}
+.prod.in{border-color:#ff4757;background:#fff0f0}
+.prod .ico{font-size:26px;display:block}
+.prod .desc{font-size:10px;color:#57606f;margin:2px 0;line-height:1.2}
+
+.crowd{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:20;overflow:hidden}
+.sil{position:absolute;font-size:70px;opacity:.22;transition:left 1.2s linear;bottom:40px}
+.alert{font-size:16px;font-weight:bold;padding:14px;border-radius:10px;margin:10px 0;box-shadow:0 6px 12px rgba(0,0,0,0.3);border:2px solid rgba(255,255,255,0.3)}
+.rule-box{background:#16213e;border:1px solid #0f3460;padding:8px;border-radius:8px;font-size:11px;text-align:left;line-height:1.4;margin:5px 0;color:#dcdde1}
+.token-box{width:100%;background:#2f3542;color:#2ed573;border:1px solid #57606f;padding:15px;font-family:monospace;font-size:16px;border-radius:8px;margin:8px 0;text-align:center;word-break:break-all}
+.hidden{display:none}
+#msg-box {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    background: #d4edda; color: #155724; border: 1px solid #c3e6cb; padding: 10px 20px; border-radius: 8px;
+    z-index: 1000; display: none; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+</style>
+</head>
+<body class="notranslate">
+<div id="msg-box"></div>
+
+<!-- スタート画面：チェックボックス付き -->
+<div id="s1" class="scr act">
+<h2>🛒 リアルスーパーお買い物体験</h2>
+<div style="background:#16213e;border:1px solid #0f3460;padding:12px;border-radius:10px;text-align:left;font-size:13px;line-height:1.6;margin:10px 0">
+<p style="margin:0 0 10px;color:#ff4757;font-weight:bold;font-size:15px;text-align:center">⚠️ ※必ず音（BGM）を鳴らした状態でプレイしてください！</p>
+<hr style="border:0;border-top:1px solid #0f3460;margin:8px 0">
+<p style="margin:0 0 6px;color:#ffa502;font-weight:bold">【 実験のルール 】</p>
+<ul style="margin:0;padding-left:20px;font-size:12px">
+<li>実際のスーパーでの<strong style="color:#ffa502;font-size:13px">「晩ごはん」</strong>と<strong style="color:#ffa502;font-size:13px">「ご褒美」</strong>選びをイメージして進んでください。</li>
+<li>晩ごはんは料理するか、お惣菜にするかもおまかせします。</li>
+<li>所持金（5,000円）の上限ギリギリでなくても構いません。</li>
+<li>商品をタップでカゴに入り、もう一度タップで取り消せます。</li>
+<li>選び終わったら、ページ下部の「レジへ」からお会計を済ませてください。</li>
+<li>ゲーム終了後は、発行される暗号コードをアンケート（Googleフォーム）にご提出ください。</li>
+<li style="margin-top:4px">本実験は【合計2回】までプレイしていただけます。</li>
+</ul>
+
+<!-- ルール確認チェックボックス -->
+<div style="margin-top: 14px; background: #0f3460; padding: 10px; border-radius: 8px; border: 1px dashed #ffa502;">
+<label style="cursor: pointer; font-size: 13px; display: flex; align-items: center; gap: 10px; color: #fff;">
+<input type="checkbox" id="ruleCheck" onchange="toggleEnterBtn()" style="width: 20px; height: 20px; cursor: pointer; accent-color: #ff4757;">
+<span><b>上記の内容と注意事項をしっかりと確認しました</b></span>
+</label>
+</div>
+
+</div>
+<button id="enterBtn" onclick="go()" disabled style="background: #57606f; cursor: not-allowed; opacity: 0.6; padding: 15px; font-size: 18px; margin-top: 12px;">入店する（スタート）</button>
+</div>
+
+<div id="s2" class="scr">
+<div class="hud">
+<div>💰 残り残高<br><b id="bl" style="color:#2ed573">5000</b>円</div>
+<div>🛒 カゴ(<span id="cn">0</span>点)<br><b id="pr">0</b>円</div>
+</div>
+<div id="st" class="alert"></div>
+
+<div class="rule-box">
+🛒 <b>ルール:</b> 下にスクロールして商品を選び、最後に「レジへ」ボタンで会計に進んでね！（タップでカゴ追加・取消）
+</div>
+
+<button onclick="resumeAudio()" style="background:#2f3542;padding:4px;font-size:11px;margin-top:2px">🔊 音が聞こえない場合はここをタップ</button>
+
+<div class="sticky-nav">
+<div class="nav">
+<button onclick="jump('sec0')">🥬<br>青果</button>
+<button onclick="jump('sec1')">🥩<br>精肉</button>
+<button onclick="jump('sec2')">🍜<br>惣菜</button>
+<button onclick="jump('sec3')">🍰<br>お菓子</button>
+<button onclick="jump('sec4')" style="background:#1e90ff">💳<br>レジ</button>
+</div>
+</div>
+
+<div class="store" id="store">
+<div class="crowd" id="crowd"></div>
+<div id="view"></div>
+</div>
+</div>
+<div id="s3" class="scr" style="padding:20px; max-width: 720px;">
+<div style="background:#16213e;border:2px solid #ffa502;padding:30px;border-radius:16px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,0.5)">
+<h2 style="font-size:28px;margin-bottom:16px;color:#ffa502">🎉 お買い物お疲れ様でした！</h2>
+<p style="font-size:17px;margin-bottom:20px;line-height:1.7">このコードに実験結果が暗号化されています！<br>そのままフォームにペーストしてください！</p>
+<p style="font-size:15px;margin:18px 0 8px;color:#ffa502;font-weight:bold">▼ 下の暗号コードをコピーしてください</p>
+<input type="text" id="tokenBox" class="token-box" readonly onclick="this.select()">
+<button onclick="cp()" style="background:#2ed573;font-size:20px;padding:18px;margin-top:12px">📋 暗号コードをコピーする</button>
+
+<div id="formArea" class="hidden" style="margin-top:20px;padding:18px;background:#0f3460;border-radius:12px;border:2px dashed #2ed573">
+<p style="font-size:15px;margin:0 0 12px;color:#2ed573;font-weight:bold">✔ コピー完了！次のステップに進んでください</p>
+<button onclick="openForm()" style="background:#1e90ff;font-size:20px;padding:18px">🌐 Googleフォーム（アンケート）を開く</button>
+</div>
+</div>
+</div>
+
+<script>
+function showMsg(text) {
+    const box = document.getElementById('msg-box');
+    box.innerText = text;
+    box.style.display = 'block';
+    setTimeout(() => { box.style.display = 'none'; }, 2000);
+}
+
+function toggleEnterBtn() {
+    const chk = document.getElementById('ruleCheck');
+    const btn = document.getElementById('enterBtn');
+    if (chk.checked) {
+        btn.disabled = false;
+        btn.style.background = '#ff4757';
+        btn.style.cursor = 'pointer';
+        btn.style.opacity = '1';
+    } else {
+        btn.disabled = true;
+        btn.style.background = '#57606f';
+        btn.style.cursor = 'not-allowed';
+        btn.style.opacity = '0.6';
+    }
+}
+
+const DATA=[
+[{id:1,ico:"🥬",n:"特売野菜セット",p:380,d:"鍋や炒め物に便利"},{id:2,ico:"🍅",n:"有機完熟トマト3つ",p:590,d:"糖度抜群の贅沢品"},{id:3,ico:"🥚",n:"新鮮卵10個パック",p:260,d:"毎日の食卓の定番"},{id:4,ico:"🥛",n:"特濃北海道牛乳",p:240,d:"コクのある味わい"},{id:5,ico:"🍞",n:"焼きたて食パン",p:190,d:"明日の朝ごはん用"},{id:6,ico:"🥐",n:"発酵バタークロワッサン",p:210,d:"ホテル朝食の香り"},{id:7,ico:"🧀",n:"北海道カマンベール",p:680,d:"とろける濃厚チーズ"},{id:8,ico:"🍚",n:"魚沼産コシヒカリ2kg",p:1480,d:"甘み際立つブランド米"},{id:9,ico:"🍓",n:"特選あまおう苺",p:980,d:"大粒で甘い旬の味"},{id:10,ico:"🍈",n:"静岡マスクメロン",p:1980,d:"自分への最高のご褒美"}],
+[{id:11,ico:"🥩",n:"国産豚こま切れ",p:580,d:"コスパ抜群の節約肉"},{id:12,ico:"🍗",n:"国産若鶏もも肉",p:480,d:"唐揚げや照り焼きに"},{id:13,ico:"🥓",n:"厚切りイベリコ豚",p:980,d:"脂が甘いブランド豚"},{id:14,ico:"🥩",n:"黒毛和牛ステーキ",p:2480,d:"A5ランクの極上霜降り"},{id:15,ico:"🐟",n:"塩サバ切り身3切",p:390,d:"焼くだけでご飯が進む"},{id:16,ico:"🦐",n:"特大ブラックタイガー",p:780,d:"プリプリのエビフライに"},{id:17,ico:"🍣",n:"特上大トロ寿司",p:1680,d:"とろける本マグロ入り"},{id:18,ico:"鰻",n:"うなぎの蒲焼き",p:1880,d:"ふっくら肉厚の贅沢"},{id:19,ico:"🦀",n:"本ズワイガニ脚",p:2280,d:"今夜は豪華にカニ鍋"},{id:20,ico:"🦪",n:"広島産生食用カキ",p:880,d:"濃厚クリーミーな海の幸"}],
+[{id:21,ico:"🍗",n:"お惣菜の若鶏唐揚げ",p:450,d:"揚げたてジューシー"},{id:22,ico:"🥗",n:"10品目彩りサラダ",p:350,d:"手軽に野菜をプラス"},{id:23,ico:"🥟",n:"黒豚ジャンボ餃子",p:520,d:"焼くだけでメイン完成"},{id:24,ico:"🍛",n:"ホテル特製ビーフカレー",p:680,d:"スパイス香る本格派"},{id:25,ico:"🍜",n:"有名店監修つけ麺",p:580,d:"濃厚魚介豚骨スープ"},{id:26,ico:"🍕",n:"窯焼きマルゲリータ",p:780,d:"モッツァレラたっぷり"},{id:27,ico:"🍱",n:"幕の内バランス弁当",p:620,d:"おかず充実の定番弁当"},{id:28,ico:"🍤",n:"大海老天ぷら盛り",p:850,d:"サクサク衣の豪華天ぷら"},{id:29,ico:"🥫",n:"高級トリュフオイル",p:1280,d:"料理が一気にレストラン味"},{id:30,ico:"🤧",n:"プレミアム保湿ティッシュ",p:420,d:"肌触り抜群の日用品"}],
+[{id:31,ico:"🍮",n:"なめらかカスタードプリン",p:280,d:"食後のちょっとした甘味"},{id:32,ico:"🍨",n:"高級ハーゲンアイス",p:380,d:"お風呂上がりのご褒美"},{id:33,ico:"🍫",n:"生チョコトリュフ",p:680,d:"濃厚カカオの口どけ"},{id:34,ico:"🍰",n:"濃厚ショコラケーキ",p:850,d:"パティシエ監修の逸品"},{id:35,ico:"🍪",n:"輸入バタークッキー缶",p:980,d:"紅茶に合う贅沢焼き菓子"},{id:36,ico:"🍵",n:"特保の緑茶500ml",p:160,d:"脂肪の吸収を抑える"},{id:37,ico:"☕",n:"自家焙煎ドリップ珈琲",p:540,d:"香り高い朝の1杯に"},{id:38,ico:"🍺",n:"限定クラフトビール",p:650,d:"香り高い特別醸造"},{id:39,ico:"🍶",n:"純米大吟醸720ml",p:1580,d:"フルーティーな銘酒"},{id:40,ico:"🍷",n:"高級ヴィンテージワイン",p:2200,d:"特別な夜に開けたい1本"}]
+];
+
+const catNames = ["🥬 青果・日配コーナー", "🥩 精肉・鮮魚コーナー", "🍜 お惣菜・日用品コーナー", "🍰 お菓子・お酒コーナー"];
+
+const CD=[{id:"閑散×スロー",pk:0,bpm:50},{id:"閑散×アップ",pk:0,bpm:240},{id:"ピーク×スロー",pk:1,bpm:50},{id:"ピーク×アップ",pk:1,bpm:240}];
+let c,cart=[],x=0,st,bi,ni,ac,bal=5000,encodedToken="";
+
+function resumeAudio(){if(ac&&ac.state==='suspended')ac.resume()}
+
+function snd(bpm,pk){
+    try{
+        const AC=window.AudioContext||window.webkitAudioContext;
+        ac=new AC();
+        ac.resume();
+        const mel=[523.25,659.25,783.99,659.25,587.33,698.46,880.00,783.99];
+        let s=0;
+        const stepSec=60/bpm;
+        
+        const playNote=()=>{
+            if(ac.state==='suspended')ac.resume();
+            const t=ac.currentTime;
+            
+            const o=ac.createOscillator(),g=ac.createGain();
+            o.type='triangle';
+            o.frequency.setValueAtTime(mel[s%mel.length],t);
+            g.gain.setValueAtTime(0.3,t);
+            g.gain.exponentialRampToValueAtTime(0.005,t+stepSec*0.85);
+            o.connect(g);g.connect(ac.destination);
+            o.start(t);o.stop(t+stepSec*0.9);
+
+            const kickO=ac.createOscillator(),kickG=ac.createGain();
+            kickO.type='sine';
+            kickO.frequency.setValueAtTime(180,t);
+            kickO.frequency.exponentialRampToValueAtTime(40,t+0.12);
+            kickG.gain.setValueAtTime(0.7,t);
+            kickG.gain.exponentialRampToValueAtTime(0.001,t+0.12);
+            kickO.connect(kickG);kickG.connect(ac.destination);
+            kickO.start(t);kickO.stop(t+0.13);
+
+            s++;
+        };
+        
+        playNote();
+        bi=setInterval(playNote,stepSec*1000);
+        
+        if(pk){
+            const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);
+            for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+            const ns=ac.createBufferSource();ns.buffer=b;ns.loop=1;
+            const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=900;
+            const g=ac.createGain();g.gain.value=0.12;
+            ns.connect(f);f.connect(g);g.connect(ac.destination);
+            ns.start();
+        }
+    }catch(e){}
+}
+
+function go(){
+    const chk = document.getElementById('ruleCheck');
+    if(!chk.checked){
+        showMsg('ルールを確認し、チェックを入れてください');
+        return;
+    }
+    c=CD[Math.floor(Math.random()*4)];
+    document.getElementById('s1').className='scr';
+    document.getElementById('s2').className='scr act';
+    const stEl=document.getElementById('st');
+    stEl.innerText=c.pk?'🔥 店内大変混雑中！人混みとレジ行列が発生しています！':'🌿 店内空いています。';
+    stEl.style.background=c.pk?'#ff4757':'#2ed573';
+    if(c.pk){
+        const cr=document.getElementById('crowd');
+        for(let i=0;i<6;i++){
+            const d=document.createElement('div');
+            d.className='sil';d.innerText='🚶';d.style.left=(Math.random()*85)+'%';
+            cr.appendChild(d);
+        }
+        ni=setInterval(()=>document.querySelectorAll('.sil').forEach(d=>d.style.left=(Math.random()*85)+'%'),1200);
+    }
+    st=Date.now();
+    snd(c.bpm,c.pk);
+    renderStore();
+}
+
+function renderStore(){
+    const v=document.getElementById('view');
+    let h='';
+    
+    DATA.forEach((cat, idx)=>{
+        h += `<div id="sec${idx}" class="section-title">${catNames[idx]}</div>`;
+        h += '<div class="shelf-row">';
+        cat.forEach(p=>{
+            const has=cart.includes(p.id);
+            h += `<div class="prod ${has?'in':''}" onclick="tog(${p.id},${p.p})">`+
+                 `<span class="ico">${p.ico}</span><b>${p.n}</b>`+
+                 `<div class="desc">${p.d}</div>`+
+                 `<div style="color:#ff4757;font-weight:bold;font-size:14px">${p.p}円${has?'【済】':''}</div>`+
+                 `</div>`;
+        });
+        h += '</div>';
+    });
+    
+    const isEmpty = cart.length === 0;
+    const btnStyle = isEmpty ? 'background:#57606f;color:#fff;padding:16px;font-size:18px;cursor:not-allowed;opacity:0.6;' : 'background:#1e90ff;color:#fff;padding:16px;font-size:18px;cursor:pointer;opacity:1;';
+    const btnDisabled = isEmpty ? 'disabled' : '';
+
+    h += `<div id="sec4" style="margin-top:20px;padding:15px;background:#f1f2f6;color:#222;border-radius:8px;text-align:center">`+
+         `<h3>💳 お会計レジ</h3>`+
+         `<p style="font-size:13px">${c.pk?'⚠️ レジ前が混雑しています！':'✨ スムーズにお会計できます'}</p>`+
+         `<div style="margin:10px 0">購入点数: <b>${cart.length}点</b> / 合計: <b>${5000-bal}円</b></div>`+
+         (isEmpty ? `<p style="font-size:11px;color:#ff4757;margin-bottom:6px;font-weight:bold;">※商品を1つ以上選ぶとお会計ボタンが押せます</p>` : ``)+
+         `<button onclick="fin()" style="${btnStyle}" ${btnDisabled}>お会計を確定する</button>`+
+         `</div>`;
+         
+    v.innerHTML=h;
+}
+
+function jump(id){
+    resumeAudio();
+    const target=document.getElementById(id);
+    const store=document.getElementById('store');
+    if(target){
+        store.scrollTo({
+            top: target.offsetTop - 10,
+            behavior: 'smooth'
+        });
+    }
+}
+
+function tog(id,price){
+    resumeAudio();
+    const idx=cart.indexOf(id);
+    if(idx<0){
+        if(bal<price){showMsg('残高が足りません！');return}
+        cart.push(id);
+        bal-=price;
+    }else{
+        cart.splice(idx,1);
+        bal+=price;
+        x++;
+    }
+    document.getElementById('bl').innerText=bal;
+    document.getElementById('pr').innerText=5000-bal;
+    document.getElementById('cn').innerText=cart.length;
+    renderStore();
+}
+
+function fin(){
+    if(cart.length === 0) {
+        showMsg('商品を1つ以上選んでください');
+        return;
+    }
+    clearInterval(ni);
+    clearInterval(bi);
+    if(ac)ac.close();
+    const dur=((Date.now()-st)/1000).toFixed(1),tot=5000-bal;
+    
+    const resultData = {
+        cond: c.id,
+        time: dur,
+        price: tot,
+        count: cart.length,
+        miss: x,
+        items: cart
+    };
+    encodedToken = btoa(unescape(encodeURIComponent(JSON.stringify(resultData))));
+    
+    document.getElementById('s2').className='scr';
+    document.getElementById('s3').className='scr act';
+    document.getElementById('tokenBox').value = encodedToken;
+    document.getElementById('formArea').className='hidden';
+}
+
+function cp(){
+    const box = document.getElementById('tokenBox');
+    box.select();
+    document.execCommand('copy');
+    document.getElementById('formArea').className='';
+    showMsg('暗号コードをコピーしました！');
+}
+
+function openForm(){
+    const formUrl = "https://forms.gle/NCENqQJVfAWmT4b67";
+    window.open(formUrl, '_blank');
+}
+</script>
+</body>
+</html>
