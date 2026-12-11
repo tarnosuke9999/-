@@ -45,10 +45,18 @@ button{background:#ff4757;color:#fff;border:0;padding:13px;font-size:16px;border
     background: #d4edda; color: #155724; border: 1px solid #c3e6cb; padding: 10px 20px; border-radius: 8px;
     z-index: 1000; display: none; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.3);
 }
+#start-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.75); z-index: 9999;
+    display: none; align-items: center; justify-content: center;
+    font-size: 42px; font-weight: bold; color: #ffa502;
+    text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
 </style>
 </head>
 <body class="notranslate">
 <div id="msg-box"></div>
+<div id="start-overlay" class="hidden">スタート！</div>
 
 <!-- スタート画面：チェックボックス付き -->
 <div id="s1" class="scr act">
@@ -159,8 +167,9 @@ const DATA=[
 
 const catNames = ["🥬 青果・日配コーナー", "🥩 精肉・鮮魚コーナー", "🍜 お惣菜・日用品コーナー", "🍰 お菓子・お酒コーナー"];
 
-const CD=[{id:"閑散×スロー",pk:0,bpm:50},{id:"閑散×アップ",pk:0,bpm:240},{id:"ピーク×スロー",pk:1,bpm:50},{id:"ピーク×アップ",pk:1,bpm:240}];
+const CD=[{id:"閑散×スロー",pk:0,bpm:60},{id:"閑散×アップ",pk:0,bpm:240},{id:"ピーク×スロー",pk:1,bpm:60},{id:"ピーク×アップ",pk:1,bpm:240}];
 let c,cart=[],x=0,st,bi,ni,ac,bal=5000,encodedToken="";
+let isShopLocked = false;
 
 function resumeAudio(){if(ac&&ac.state==='suspended')ac.resume()}
 
@@ -185,14 +194,26 @@ function snd(bpm,pk){
             o.connect(g);g.connect(ac.destination);
             o.start(t);o.stop(t+stepSec*0.9);
 
-            const kickO=ac.createOscillator(),kickG=ac.createGain();
-            kickO.type='sine';
-            kickO.frequency.setValueAtTime(180,t);
-            kickO.frequency.exponentialRampToValueAtTime(40,t+0.12);
-            kickG.gain.setValueAtTime(0.7,t);
-            kickG.gain.exponentialRampToValueAtTime(0.001,t+0.12);
-            kickO.connect(kickG);kickG.connect(ac.destination);
-            kickO.start(t);kickO.stop(t+0.13);
+            if(s % 2 === 0) {
+                const kickO=ac.createOscillator(),kickG=ac.createGain();
+                kickO.type='sine';
+                kickO.frequency.setValueAtTime(150,t);
+                kickO.frequency.exponentialRampToValueAtTime(45,t+0.1);
+                kickG.gain.setValueAtTime(0.28,t);
+                kickG.gain.exponentialRampToValueAtTime(0.001,t+0.1);
+                kickO.connect(kickG);kickG.connect(ac.destination);
+                kickO.start(t);kickO.stop(t+0.11);
+            } else {
+                const b=ac.createBuffer(1,ac.sampleRate*0.12,ac.sampleRate),d=b.getChannelData(0);
+                for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+                const ns=ac.createBufferSource();ns.buffer=b;
+                const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=1000;
+                const g=ac.createGain();
+                g.gain.setValueAtTime(0.22,t);
+                g.gain.exponentialRampToValueAtTime(0.001,t+0.12);
+                ns.connect(f);f.connect(g);g.connect(ac.destination);
+                ns.start(t);
+            }
 
             s++;
         };
@@ -201,11 +222,12 @@ function snd(bpm,pk){
         bi=setInterval(playNote,stepSec*1000);
         
         if(pk){
-            const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);
+            const b=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=b.getChannelData(0);
             for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-            const ns=ac.createBufferSource();ns.buffer=b;ns.loop=1;
-            const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=900;
-            const g=ac.createGain();g.gain.value=0.12;
+            const ns=ac.createBufferSource();ns.buffer=b;ns.loop=true;
+            const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=800;f.Q.value=1.5;
+            const g=ac.createGain();
+            g.gain.value=0.22;
             ns.connect(f);f.connect(g);g.connect(ac.destination);
             ns.start();
         }
@@ -218,9 +240,20 @@ function go(){
         showMsg('ルールを確認し、チェックを入れてください');
         return;
     }
+    
     c=CD[Math.floor(Math.random()*4)];
     document.getElementById('s1').className='scr';
     document.getElementById('s2').className='scr act';
+    
+    isShopLocked = true;
+    const overlay = document.getElementById('start-overlay');
+    overlay.style.display = 'flex';
+    
+    setTimeout(() => {
+        overlay.style.display = 'none';
+        isShopLocked = false;
+    }, 1000);
+
     const stEl=document.getElementById('st');
     stEl.innerText=c.pk?'🔥 店内大変混雑中！人混みとレジ行列が発生しています！':'🌿 店内空いています。';
     stEl.style.background=c.pk?'#ff4757':'#2ed573';
@@ -284,6 +317,7 @@ function jump(id){
 }
 
 function tog(id,price){
+    if(isShopLocked) return;
     resumeAudio();
     const idx=cart.indexOf(id);
     if(idx<0){
