@@ -232,7 +232,7 @@ function playDrumHit(ac, t, stepSec, isSnare) {
     const o = ac.createOscillator();
     const g = ac.createGain();
     if(isSnare) {
-        // Snare / Click drum (音量を0.18から0.08に下げました)
+        // Snare drum (音量を元の0.18に戻しました)
         const b = ac.createBuffer(1, ac.sampleRate * 0.1, ac.sampleRate);
         const data = b.getChannelData(0);
         for(let i=0; i<data.length; i++) data[i] = (Math.random()*2-1);
@@ -242,7 +242,7 @@ function playDrumHit(ac, t, stepSec, isSnare) {
         f.type = 'highpass';
         f.frequency.value = 1000;
         const ng = ac.createGain();
-        ng.gain.setValueAtTime(0.08, t);
+        ng.gain.setValueAtTime(0.18, t);
         ng.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
         ns.connect(f); f.connect(ng); ng.connect(ac.destination);
         ns.start(t);
@@ -280,7 +280,7 @@ function startRuleAudio(){
             if(ac.state==='suspended')ac.resume();
             const t=ac.currentTime;
             
-            // Melody
+            // ルール確認画面はメロディのみ（ドラムなし）
             const o=ac.createOscillator(),g=ac.createGain();
             o.type='sine';
             o.frequency.setValueAtTime(mel[s%mel.length],t);
@@ -288,13 +288,6 @@ function startRuleAudio(){
             g.gain.exponentialRampToValueAtTime(0.005,t+stepSec*0.85);
             o.connect(g);g.connect(ac.destination);
             o.start(t);o.stop(t+stepSec*0.9);
-
-            // Drum beat
-            if(s % 2 === 0) {
-                playDrumHit(ac, t, stepSec, false);
-            } else {
-                playDrumHit(ac, t, stepSec, true);
-            }
 
             s++;
         };
@@ -333,7 +326,7 @@ function snd(bpm,pk){
             o.connect(g);g.connect(ac.destination);
             o.start(t);o.stop(t+stepSec*0.9);
 
-            // Drum rhythm
+            // 店内BGMはドラム（キック＆元のスネア音量）あり
             if(s % 2 === 0) {
                 playDrumHit(ac, t, stepSec, false);
             } else {
